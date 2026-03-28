@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pega Observability Pack</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+    :root {
+      --ink: #0f1726;
+      --surface: #eff4ef;
+      --panel: rgba(255, 255, 255, 0.76);
+      --panel-strong: rgba(255, 255, 255, 0.92);
+      --line: rgba(28, 40, 57, 0.12);
+      --text: #10212f;
+      --muted: #4f6476;
+      --olive: #607744;
+      --teal: #0f766e;
+      --rust: #b45309;
+      --clay: #8b5e34;
+      --shadow: 0 18px 48px rgba(24, 37, 48, 0.12);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(15, 118, 110, 0.18), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(180, 83, 9, 0.18), transparent 25%),
+        linear-gradient(180deg, #f6f1e7 0%, #e6efe9 48%, #edf3ef 100%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .shell {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 20px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #14304a, #6d8549);
+      color: #fbfbf5;
+      font-family: "Sora", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .brand h1,
+    .section h2,
+    .card h3,
+    .metric strong {
+      font-family: "Sora", sans-serif;
+    }
+
+    .brand h1 {
+      font-size: 15px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand p,
+    .chip,
+    .eyebrow,
+    .metric span,
+    .timeline small {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid var(--line);
+    }
+
+    .hero {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+    }
+
+    .hero-main,
+    .hero-side,
+    .section,
+    .timeline,
+    .card,
+    .terminal {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-main {
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -40px auto;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(15, 118, 110, 0.18), rgba(15, 118, 110, 0));
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      margin-bottom: 14px;
+    }
+
+    .hero h2 {
+      font-family: "Sora", sans-serif;
+      font-size: clamp(32px, 4vw, 52px);
+      line-height: 0.96;
+      max-width: 12ch;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #284050;
+      max-width: 60ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .button {
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(16, 33, 47, 0.12);
+      background: var(--panel-strong);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(15, 118, 110, 0.45);
+    }
+
+    .button.primary {
+      background: linear-gradient(145deg, rgba(15, 118, 110, 0.9), rgba(96, 119, 68, 0.82));
+      color: #f7fbf7;
+    }
+
+    .hero-side {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(16, 33, 47, 0.08);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 26px;
+      margin-top: 8px;
+    }
+
+    .layout {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .section {
+      padding: 22px;
+    }
+
+    .section h2 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .section p,
+    .section li,
+    .timeline p,
+    .card p {
+      color: #304858;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .stack,
+    .assets {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .card {
+      padding: 16px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    ul {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    li::before {
+      content: "•";
+      color: var(--teal);
+      margin-right: 10px;
+    }
+
+    .timeline {
+      margin-top: 18px;
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .timeline-step {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .timeline-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(20, 48, 74, 0.92), rgba(139, 94, 52, 0.78));
+      color: #fffef7;
+      font-family: "Sora", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .terminal {
+      margin-top: 18px;
+      padding: 18px;
+      background: rgba(17, 26, 32, 0.9);
+      color: #d9f5e9;
+      overflow: auto;
+    }
+
+    .terminal pre {
+      font-size: 12px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    .footer {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    @media (max-width: 920px) {
+      .hero,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: min(100vw - 18px, 100%);
+        padding-top: 10px;
+      }
+
+      .topbar {
+        border-radius: 24px;
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-main,
+      .hero-side,
+      .section,
+      .timeline,
+      .terminal {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">POP</div>
+        <div>
+          <h1>Pega Observability Pack</h1>
+          <p>Prometheus, Grafana, Splunk</p>
+        </div>
+      </div>
+      <div class="chip-row">
+        <span class="chip">PDC Poller</span>
+        <span class="chip">JMX Federation</span>
+        <span class="chip">Helm Ready</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-main">
+        <div class="eyebrow">Design-Driven Build</div>
+        <h2>Turn Pega runtime telemetry into an operable observability pack.</h2>
+        <p>
+          This repo now implements the architecture from the supplied design document: a cloud-friendly exporter
+          service that polls PDC-style telemetry, optionally federates JMX metrics, exposes one Prometheus scrape
+          target, and pairs that with Grafana and Splunk starter assets.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="README.md">Open README</a>
+          <a class="button" href="docs/architecture.md">Architecture Notes</a>
+          <a class="button" href="grafana/dashboards/pega-observability-overview.json">Grafana Dashboard</a>
+        </div>
+      </div>
+
+      <aside class="hero-side">
+        <div class="eyebrow">What Ships</div>
+        <div class="metric-grid">
+          <div class="metric">
+            <span>Exporter API</span>
+            <strong>/metrics</strong>
+          </div>
+          <div class="metric">
+            <span>Helm Chart</span>
+            <strong>K8s</strong>
+          </div>
+          <div class="metric">
+            <span>Dashboards</span>
+            <strong>Grafana</strong>
+          </div>
+          <div class="metric">
+            <span>Log Path</span>
+            <strong>Splunk</strong>
+          </div>
+        </div>
+        <p>
+          The exporter deliberately keeps Pega-specific workflow concerns inside Pega and treats external monitoring
+          as a separate service boundary, which is the safest fit for client-managed and hybrid deployments.
+        </p>
+      </aside>
+    </section>
+
+    <section class="layout">
+      <article class="section">
+        <div class="eyebrow">Operating Model</div>
+        <h2>Architecture</h2>
+        <div class="stack">
+          <div class="card">
+            <h3>1. PDC Ingest</h3>
+            <p>Fetch JSON telemetry from a PDC-style monitoring endpoint without embedding Prometheus logic into Pega.</p>
+          </div>
+          <div class="card">
+            <h3>2. JMX Federation</h3>
+            <p>Optionally merge an existing JMX exporter endpoint into the same scrape surface instead of forcing direct JMX support into Python.</p>
+          </div>
+          <div class="card">
+            <h3>3. Single Scrape Target</h3>
+            <p>Prometheus scrapes one exporter service, while the exporter adds health and source-status metrics for operators.</p>
+          </div>
+          <div class="card">
+            <h3>4. Split Metrics and Logs</h3>
+            <p>Metrics flow to Prometheus and Grafana; Pega logs are forwarded to Splunk through separate operational controls.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="section">
+        <div class="eyebrow">Repo Assets</div>
+        <h2>Implementation Surface</h2>
+        <div class="assets">
+          <div class="card">
+            <h3>Python Service</h3>
+            <p><code>src/pega_observability_pack</code> contains the exporter, generic PDC metric transformer, Prometheus renderer, and health endpoints.</p>
+          </div>
+          <div class="card">
+            <h3>Deployment</h3>
+            <p><code>helm/pega-observability-pack</code> provides a chart with optional ServiceMonitor support and an optional JMX sidecar slot.</p>
+          </div>
+          <div class="card">
+            <h3>Dashboards</h3>
+            <p><code>grafana/dashboards</code> includes a starter dashboard for throughput, queue depth, JVM pressure, and scrape health.</p>
+          </div>
+          <div class="card">
+            <h3>Splunk</h3>
+            <p><code>splunk</code> contains starter forwarder configuration and log ingestion notes for on-prem deployments.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="timeline">
+      <div class="eyebrow">Delivery Path</div>
+      <div class="timeline-step">
+        <div class="timeline-badge">1</div>
+        <div>
+          <small>Configure</small>
+          <p>Set `PDC_BASE_URL`, credentials, scrape TTL, and optionally `JMX_EXPORTER_URL` using the sample environment file.</p>
+        </div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-badge">2</div>
+        <div>
+          <small>Expose</small>
+          <p>Run the exporter locally or deploy it with Helm so Prometheus can scrape a single `/metrics` endpoint.</p>
+        </div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-badge">3</div>
+        <div>
+          <small>Visualize</small>
+          <p>Import the Grafana dashboard and tune the PromQL queries once you confirm your live PDC payload naming.</p>
+        </div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-badge">4</div>
+        <div>
+          <small>Ingest Logs</small>
+          <p>Use the Splunk configs on on-prem nodes, or adapt the same sourcetype strategy to your managed log-streaming path.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="terminal">
+      <pre>PYTHONPATH=src python3 -m pega_observability_pack
+
+curl http://127.0.0.1:9464/healthz
+curl http://127.0.0.1:9464/readyz
+curl http://127.0.0.1:9464/metrics
+
+PYTHONPATH=src python3 -m unittest discover -s tests -v</pre>
+    </section>
+
+    <p class="footer">
+      The exporter intentionally uses resilient numeric flattening because the design document defined the integration pattern,
+      not a final locked PDC payload contract. The last mile is expected to be payload-specific naming refinement once you point
+      this at a real environment.
+    </p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "pega-observability-pack.fullname" . }}
+  labels:
+    {{- include "pega-observability-pack.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "pega-observability-pack.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        {{- include "pega-observability-pack.labels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: exporter
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+          env:
+            - name: EXPORTER_ENVIRONMENT
+              value: {{ .Values.exporter.environment | quote }}
+            - name: EXPORTER_INSTANCE
+              value: {{ .Values.exporter.instance | quote }}
+            - name: METRIC_PREFIX
+              value: {{ .Values.exporter.metricPrefix | quote }}
+            - name: CACHE_TTL_SECONDS
+              value: {{ .Values.exporter.cacheTtlSeconds | quote }}
+            - name: PDC_BASE_URL
+              value: {{ .Values.exporter.pdc.baseUrl | quote }}
+            - name: PDC_METRICS_PATH
+              value: {{ .Values.exporter.pdc.metricsPath | quote }}
+            - name: PDC_TIMEOUT_SECONDS
+              value: {{ .Values.exporter.pdc.timeoutSeconds | quote }}
+            - name: PDC_VERIFY_TLS
+              value: {{ .Values.exporter.pdc.verifyTls | quote }}
+            - name: PDC_AUTH_MODE
+              value: {{ .Values.exporter.pdc.authMode | quote }}
+            - name: PDC_EXTRA_HEADERS_JSON
+              value: {{ .Values.exporter.pdc.extraHeaders | toJson | quote }}
+            {{- if .Values.jmxSidecar.enabled }}
+            - name: JMX_EXPORTER_URL
+              value: {{ printf "http://127.0.0.1:%v/metrics" .Values.jmxSidecar.port | quote }}
+            {{- else if .Values.exporter.jmx.endpointUrl }}
+            - name: JMX_EXPORTER_URL
+              value: {{ .Values.exporter.jmx.endpointUrl | quote }}
+            {{- end }}
+            {{- if .Values.exporter.credentials.existingSecret }}
+            - name: PDC_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.exporter.credentials.existingSecret }}
+                  key: {{ .Values.exporter.credentials.usernameKey }}
+                  optional: true
+            - name: PDC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.exporter.credentials.existingSecret }}
+                  key: {{ .Values.exporter.credentials.passwordKey }}
+                  optional: true
+            - name: PDC_BEARER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.exporter.credentials.existingSecret }}
+                  key: {{ .Values.exporter.credentials.bearerTokenKey }}
+                  optional: true
+            {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            {{- toYaml .Values.exporter.resources | nindent 12 }}
+        {{- if .Values.jmxSidecar.enabled }}
+        - name: jmx-sidecar
+          image: "{{ .Values.jmxSidecar.image.repository }}:{{ .Values.jmxSidecar.image.tag }}"
+          imagePullPolicy: {{ .Values.jmxSidecar.image.pullPolicy }}
+          ports:
+            - name: jmx
+              containerPort: {{ .Values.jmxSidecar.port }}
+          args:
+            {{- toYaml .Values.jmxSidecar.args | nindent 12 }}
+          env:
+            {{- toYaml .Values.jmxSidecar.env | nindent 12 }}
+        {{- end }}

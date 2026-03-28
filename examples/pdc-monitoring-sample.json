@@ -1,0 +1,32 @@
+{
+  "summary": {
+    "casesCompleted": 1821,
+    "slaBreaches": 3,
+    "queueDepth": 27
+  },
+  "nodes": [
+    {
+      "node": "pega-app-1",
+      "cpuPercent": 62.3,
+      "heapUsedBytes": 2147483648
+    },
+    {
+      "node": "pega-app-2",
+      "cpuPercent": 51.1,
+      "heapUsedBytes": 1984000000
+    }
+  ],
+  "metrics": [
+    {
+      "name": "case_processing_rate",
+      "value": 42.5,
+      "unit": "per_second",
+      "description": "Cases completed per second."
+    },
+    {
+      "metric": "active_threads",
+      "value": 18,
+      "type": "engine"
+    }
+  ]
+}

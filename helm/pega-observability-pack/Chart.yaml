@@ -1,0 +1,6 @@
+apiVersion: v2
+name: pega-observability-pack
+description: PDC REST exporter with optional JMX federation for Prometheus and Grafana.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

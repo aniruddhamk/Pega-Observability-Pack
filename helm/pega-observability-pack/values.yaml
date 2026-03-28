@@ -1,0 +1,53 @@
+replicaCount: 1
+
+image:
+  repository: pega-observability-pack
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 9464
+
+serviceMonitor:
+  enabled: false
+  interval: 30s
+  scrapeTimeout: 10s
+  labels: {}
+
+exporter:
+  environment: dev
+  instance: pega-app
+  metricPrefix: pega
+  cacheTtlSeconds: 15
+  pdc:
+    baseUrl: https://pega.example.com
+    metricsPath: /prweb/api/v1/monitoring
+    timeoutSeconds: 10
+    verifyTls: true
+    authMode: bearer
+    extraHeaders: {}
+  credentials:
+    existingSecret: ""
+    usernameKey: username
+    passwordKey: password
+    bearerTokenKey: bearerToken
+  jmx:
+    endpointUrl: ""
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+jmxSidecar:
+  enabled: false
+  image:
+    repository: ""
+    tag: ""
+    pullPolicy: IfNotPresent
+  port: 5556
+  args: []
+  env: []
