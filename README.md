@@ -38,7 +38,7 @@ Useful endpoints:
 - `/healthz`
 - `/readyz`
 
-Use [`examples/runtime.env`](/Users/aniruddha/Documents/New%20project/examples/runtime.env) as a starting point for PDC and JMX configuration.
+Use [`examples/runtime.env`](examples/runtime.env) as a starting point for PDC and JMX configuration.
 
 ## Test
 
@@ -46,14 +46,24 @@ Use [`examples/runtime.env`](/Users/aniruddha/Documents/New%20project/examples/r
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
+## Deploy
+
+The recommended shared deployment path is:
+
+1. Publish the container image to GHCR with the GitHub Actions workflow in [`publish-image.yml`](.github/workflows/publish-image.yml).
+2. Deploy the Helm chart to Kubernetes with the workflow in [`deploy-kubernetes.yml`](.github/workflows/deploy-kubernetes.yml).
+3. Point Prometheus at the installed exporter and import the Grafana dashboard.
+
+Detailed setup, required secrets, and rollout steps are in [`deployment.md`](docs/deployment.md).
+
 ## Repo Guide
 
-- Exporter code: [`src/pega_observability_pack`](/Users/aniruddha/Documents/New%20project/src/pega_observability_pack)
-- Helm chart: [`helm/pega-observability-pack`](/Users/aniruddha/Documents/New%20project/helm/pega-observability-pack)
-- Grafana dashboard: [`grafana/dashboards/pega-observability-overview.json`](/Users/aniruddha/Documents/New%20project/grafana/dashboards/pega-observability-overview.json)
-- Splunk assets: [`splunk`](/Users/aniruddha/Documents/New%20project/splunk)
-- Architecture notes: [`docs/architecture.md`](/Users/aniruddha/Documents/New%20project/docs/architecture.md)
-- Static overview page: [`index.html`](/Users/aniruddha/Documents/New%20project/index.html)
+- Exporter code: [`src/pega_observability_pack`](src/pega_observability_pack)
+- Helm chart: [`helm/pega-observability-pack`](helm/pega-observability-pack)
+- Grafana dashboard: [`grafana/dashboards/pega-observability-overview.json`](grafana/dashboards/pega-observability-overview.json)
+- Splunk assets: [`splunk`](splunk)
+- Architecture notes: [`docs/architecture.md`](docs/architecture.md)
+- Static overview page: [`index.html`](index.html)
 
 ## Important Assumption
 

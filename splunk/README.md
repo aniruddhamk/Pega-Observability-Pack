@@ -6,8 +6,8 @@ Use a Splunk Universal Forwarder on each Pega application node and monitor the d
 
 Starter assets in this folder:
 
-- [`inputs.conf`](/Users/aniruddha/Documents/New%20project/splunk/inputs.conf)
-- [`props.conf`](/Users/aniruddha/Documents/New%20project/splunk/props.conf)
+- [`inputs.conf`](inputs.conf)
+- [`props.conf`](props.conf)
 
 Recommended flow:
 

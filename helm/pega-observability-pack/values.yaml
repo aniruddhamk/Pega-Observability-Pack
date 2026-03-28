@@ -1,9 +1,14 @@
+nameOverride: ""
+fullnameOverride: ""
+
 replicaCount: 1
 
 image:
   repository: pega-observability-pack
   tag: latest
   pullPolicy: IfNotPresent
+
+imagePullSecrets: []
 
 service:
   type: ClusterIP

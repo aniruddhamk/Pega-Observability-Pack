@@ -15,6 +15,10 @@ spec:
       labels:
         {{- include "pega-observability-pack.labels" . | nindent 8 }}
     spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: exporter
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
